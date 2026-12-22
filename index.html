@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أداة فحص وحظر واتساب (وهمية)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        body {
+            background-color: #0a0a0a;
+            color: #00ff41;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+        .container {
+            width: 100%;
+            max-width: 420px;
+            background: #111;
+            border: 2px solid #00ff41;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.25);
+            text-align: center;
+        }
+        h1 {
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 5px #00ff41;
+        }
+        p.subtitle {
+            font-size: 0.9rem;
+            color: #88ffaa;
+            margin-bottom: 20px;
+        }
+        input[type="tel"] {
+            width: 100%;
+            padding: 12px;
+            background: #000;
+            border: 1px solid #00ff41;
+            color: #00ff41;
+            font-size: 1.1rem;
+            text-align: center;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            outline: none;
+            direction: ltr;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #00ff41;
+            color: #000;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover {
+            background: #00cc33;
+        }
+        #terminal {
+            display: none;
+            text-align: right;
+            background: #000;
+            border: 1px solid #00ff41;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 6px;
+            height: 220px;
+            overflow-y: auto;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+        .progress-bar-container {
+            display: none;
+            width: 100%;
+            background: #222;
+            border: 1px solid #00ff41;
+            border-radius: 5px;
+            margin-top: 15px;
+            height: 20px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: #00ff41;
+            transition: width 0.3s;
+        }
+        #prank-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.92);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 999;
+        }
+        .modal-content {
+            background: #1a1a1a;
+            border: 2px solid #ff3333;
+            border-radius: 12px;
+            padding: 30px 20px;
+            max-width: 380px;
+            width: 100%;
+            text-align: center;
+            color: #fff;
+            box-shadow: 0 0 25px rgba(255, 51, 51, 0.4);
+        }
+        .modal-content h2 {
+            color: #ff4d4d;
+            font-size: 1.6rem;
+            margin-bottom: 15px;
+        }
+        .modal-content p {
+            font-size: 1.05rem;
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+        .ok-btn {
+            background: #ff3333;
+            color: #fff;
+            width: auto;
+            padding: 10px 35px;
+        }
+        .ok-btn:hover {
+            background: #cc0000;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>نظام التحكم في واتساب v4.2</h1>
+    <p class="subtitle">أدخل رقم الهاتف لإيقاف الحساب ومنع الدخول</p>
+
+    <div id="input-section">
+        <input type="tel" id="phone" placeholder="+212 6XX XXX XXX" maxlength="16">
+        <button onclick="startPrank()">موافق (OK)</button>
+    </div>
+
+    <div class="progress-bar-container" id="progress-container">
+        <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    <div id="terminal"></div>
+</div>
+
+<div id="prank-modal">
+    <div class="modal-content">
+        <h2>😂 لقد تم الخداع بنجاح!</h2>
+        <p id="modal-message"></p>
+        <button class="ok-btn" onclick="resetPrank()">موافق (إعادة التجربة)</button>
+    </div>
+</div>
+
+<script>
+    const logs = [
+        "جارٍ الاتصال بخوادم واتساب الرئيسية...",
+        "تم التحقق من صحة الرقم المستهدف.",
+        "تجاوز جدار الحماية الأمني...",
+        "تم كسر التشفير المؤقت (AES-256)...",
+        "جارٍ إرسال طلب حظر الدخول المؤقت...",
+        "تجميد الجلسة النشطة على الجهاز...",
+        "إغلاق صلاحيات الوصول إلى التطبيق...",
+        "اكتملت العملية بنسبة 100%!"
+    ];
+
+    function startPrank() {
+        const phone = document.getElementById("phone").value.trim();
+        if (!phone) {
+            alert("الرجاء إدخال رقم الهاتف أولاً!");
+            return;
+        }
+
+        document.getElementById("input-section").style.display = "none";
+        document.getElementById("progress-container").style.display = "block";
+        const terminal = document.getElementById("terminal");
+        const progressBar = document.getElementById("progress-bar");
+        terminal.style.display = "block";
+        terminal.innerHTML = "";
+
+        let index = 0;
+        const interval = setInterval(() => {
+            if (index < logs.length) {
+                const line = document.createElement("div");
+                line.textContent = "> " + logs[index];
+                terminal.appendChild(line);
+                terminal.scrollTop = terminal.scrollHeight;
+
+                const percent = Math.round(((index + 1) / logs.length) * 100);
+                progressBar.style.width = percent + "%";
+                index++;
+            } else {
+                clearInterval(interval);
+                setTimeout(() => {
+                    showModal(phone);
+                }, 700);
+            }
+        }, 700);
+    }
+
+    function showModal(phone) {
+        const msg = document.getElementById("modal-message");
+        msg.innerHTML = `الرقم <strong>${phone}</strong><br><br>تم منعك من الدخول إلى واتساب بنجاح! (غير كنضحك معاك، هذا مجرد مقلب 😂)`;
+        document.getElementById("prank-modal").style.display = "flex";
+    }
+
+    function resetPrank() {
+        document.getElementById("prank-modal").style.display = "none";
+        document.getElementById("input-section").style.display = "block";
+        document.getElementById("progress-container").style.display = "none";
+        document.getElementById("terminal").style.display = "none";
+        document.getElementById("progress-bar").style.width = "0%";
+        document.getElementById("phone").value = "";
+    }
+</script>
+
+</body>
+</html>
